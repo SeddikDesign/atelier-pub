@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seddik Design — Devis, Factures Proforma &amp; Atelier</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barre latérale -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo-box" id="sidebarLogoContainer"></div>
+        <div class="brand-text">
+          <strong id="sidebarWorkshopName">Seddik Design</strong>
+          <span id="sidebarWorkshopTagline">Agence de publicité</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navigation principale">
+        <button class="nav-item active" data-tab="devis" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h4M8 18h2M14 14h2v4h-2z"/></svg>
+          <span>Devis &amp; Proforma</span>
+        </button>
+        <button class="nav-item" data-tab="commandes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          <span>Suivi Commandes</span>
+          <span class="nav-badge" id="navActiveOrdersCount">0</span>
+        </button>
+        <button class="nav-item" data-tab="clients" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Clients</span>
+          <span class="nav-badge muted" id="navClientsCount">0</span>
+        </button>
+        <button class="nav-item" data-tab="tarifs" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Tarifs &amp; Agence</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="autosave-pill" id="autosaveStatus" title="Toutes les modifications sont enregistrées automatiquement dans votre navigateur">
+          <span class="pulse-dot"></span>
+          <span>Sauvegarde auto active</span>
+        </div>
+        <div class="backup-actions">
+          <button type="button" class="btn btn-ghost btn-xs" id="btnExportBackup" title="Télécharger une copie JSON de toutes vos données">Exporter JSON</button>
+          <label class="btn btn-ghost btn-xs" title="Restaurer depuis un fichier JSON">
+            Importer
+            <input type="file" id="inputImportBackup" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="btnMobileMenu" type="button" aria-label="Ouvrir le menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Calculateur de Devis &amp; Proforma</h1>
+            <p class="page-subtitle" id="pageSubtitle">Grand format, enseignes Alucobond, découpe CNC/Laser et print en DZD</p>
+          </div>
+        </div>
+        <div class="topbar-actions" id="topbarActions"></div>
+      </header>
+
+      <!-- =========================================================
+           ONGLET 1 : CALCULATEUR DE DEVIS / FACTURE PROFORMA
+           ========================================================= -->
+      <section class="tab-panel active" id="tab-devis">
+        <div class="devis-layout">
+          <!-- Colonne gauche : Configurateur d'article -->
+          <div class="card configurator-card">
+            <div class="card-header">
+              <div>
+                <h2>Ajouter une prestation</h2>
+                <p class="muted-text">Grand format au m², séries CNC/Print ou enseigne sur mesure</p>
+              </div>
+              <div class="mode-switch" role="tablist" aria-label="Mode de calcul">
+                <button type="button" class="mode-btn active" data-calc-mode="m2">Au m² (Grand format)</button>
+                <button type="button" class="mode-btn" data-calc-mode="quantite">Série / Quantité</button>
+                <button type="button" class="mode-btn" data-calc-mode="libre">Enseigne / Forfait</button>
+              </div>
+            </div>
+
+            <form id="quoteItemForm" class="stack-form">
+              <!-- Mode M² -->
+              <div id="calcFieldsM2" class="calc-mode-fields">
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="m2ProductSelect">Support / Prestation (m²)</label>
+                    <select id="m2ProductSelect"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="m2UnitSelect">Unité des dimensions</label>
+                    <select id="m2UnitSelect">
+                      <option value="cm" selected>Centimètres (cm)</option>
+                      <option value="m">Mètres (m)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row three-col">
+                  <div class="form-group">
+                    <label for="m2Width">Largeur (<span class="unit-label">cm</span>)</label>
+                    <input type="number" id="m2Width" min="1" step="any" value="200" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="m2Height">Hauteur (<span class="unit-label">cm</span>)</label>
+                    <input type="number" id="m2Height" min="1" step="any" value="100" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="m2Qty">Exemplaires</label>
+                    <input type="number" id="m2Qty" min="1" step="1" value="1" required />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="m2CustomPrice">Prix au m² (DZD)</label>
+                    <input type="number" id="m2CustomPrice" min="0" step="10" />
+                  </div>
+                  <div class="form-group">
+                    <label for="m2FinishSelect">Finition / Option</label>
+                    <select id="m2FinishSelect">
+                      <option value="">Aucune finition (+0 DA)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode Quantité -->
+              <div id="calcFieldsQty" class="calc-mode-fields hidden">
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="qtyProductSelect">Produit / Série CNC-Laser-Print</label>
+                    <select id="qtyProductSelect"></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="qtyPackSelect">Quantité rapide (paliers)</label>
+                    <select id="qtyPackSelect"></select>
+                  </div>
+                </div>
+
+                <div class="form-row three-col">
+                  <div class="form-group">
+                    <label for="qtyAmount">Quantité exacte</label>
+                    <input type="number" id="qtyAmount" min="1" step="1" value="100" />
+                  </div>
+                  <div class="form-group">
+                    <label for="qtyUnitPrice">Prix unitaire (DZD)</label>
+                    <input type="number" id="qtyUnitPrice" min="0" step="1" />
+                  </div>
+                  <div class="form-group">
+                    <label for="qtyOptionSelect">Option / Finition</label>
+                    <select id="qtyOptionSelect">
+                      <option value="">Standard (+0 DA)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode Libre / Enseigne / Service -->
+              <div id="calcFieldsFree" class="calc-mode-fields hidden">
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="freePresetSelect">Prestation de référence</label>
+                    <select id="freePresetSelect">
+                      <option value="">— Saisie manuelle —</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="freeTitle">Désignation</label>
+                    <input type="text" id="freeTitle" placeholder="Ex: Caisson Alucobond 6,20×1,10m, Panneau LED..." />
+                  </div>
+                </div>
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="freeQty">Quantité</label>
+                    <input type="number" id="freeQty" min="1" step="1" value="1" />
+                  </div>
+                  <div class="form-group">
+                    <label for="freePrice">Prix unitaire HT (DZD)</label>
+                    <input type="number" id="freePrice" min="0" step="100" value="5000" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="itemNote">Spécification technique (optionnel)</label>
+                <input type="text" id="itemNote" placeholder="Ex: Pose incluse, Forex 15mm, PMMA 2.8mm, éclairage LED COB..." />
+              </div>
+
+              <div class="live-estimate-box">
+                <div class="estimate-meta">
+                  <span class="estimate-label" id="liveEstimateMeta">Surface : 2,00 m²</span>
+                  <strong class="estimate-price" id="liveEstimateTotal">0 DA</strong>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  + Ajouter au document
+                </button>
+              </div>
+            </form>
+
+            <!-- Historique rapide des documents sauvegardés -->
+            <div class="saved-quotes-drawer">
+              <div class="drawer-header">
+                <h3>Documents enregistrés (<span id="savedQuotesCount">0</span>)</h3>
+                <button type="button" class="btn btn-ghost btn-xs" id="btnNewQuote">Nouveau document</button>
+              </div>
+              <div id="savedQuotesList" class="saved-quotes-list"></div>
+            </div>
+          </div>
+
+          <!-- Colonne droite : Aperçu du Devis / Facture Proforma & Export PDF -->
+          <div class="card quote-preview-card">
+            <div class="card-header">
+              <div>
+                <div class="quote-number-row">
+                  <select id="quoteDocType" class="doc-type-select" aria-label="Type de document">
+                    <option value="DEVIS">DEVIS</option>
+                    <option value="PROFORMA">FACTURE PROFORMA</option>
+                  </select>
+                  <strong class="quote-num-badge" id="quoteNumberDisplay">DEV-2026-001</strong>
+                  <span class="pill pill-info" id="quoteDateDisplay"></span>
+                </div>
+                <p class="muted-text">TVA 19% activable, remise 5%/10% et montant arrêté en toutes lettres</p>
+              </div>
+              <div class="quote-top-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnSaveQuote">Sauvegarder</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPrintQuote">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  Imprimer / PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Infos Client -->
+            <div class="quote-client-bar">
+              <div class="form-group">
+                <label for="quoteClientSelect">Client enregistré</label>
+                <select id="quoteClientSelect">
+                  <option value="">— Client passager / Nouveau —</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="quoteClientName">Client / Raison sociale</label>
+                <input type="text" id="quoteClientName" placeholder="Ex: Pharmacie El Yasmine" />
+              </div>
+              <div class="form-group">
+                <label for="quoteClientPhone">Téléphone</label>
+                <input type="tel" id="quoteClientPhone" placeholder="07 00 00 00 00" />
+              </div>
+            </div>
+
+            <!-- Lignes du document -->
+            <div class="table-responsive quote-lines-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Désignation</th>
+                    <th class="num">Qté / Surf.</th>
+                    <th class="num">P.U. HT</th>
+                    <th class="num">Total HT</th>
+                    <th class="action-col"></th>
+                  </tr>
+                </thead>
+                <tbody id="quoteLinesBody"></tbody>
+              </table>
+              <div class="empty-state hidden" id="quoteEmptyState">
+                <p>Aucune ligne dans ce document. Ajoutez une prestation depuis le calculateur à gauche.</p>
+              </div>
+            </div>
+
+            <!-- Remise, TVA, Notes & Totaux -->
+            <div class="quote-summary-grid">
+              <div class="quote-options-col">
+                <div class="form-group">
+                  <label for="quoteDiscountValue">Remise commerciale</label>
+                  <div class="discount-control-row">
+                    <div class="discount-presets">
+                      <button type="button" class="btn btn-ghost btn-xs discount-preset-btn" data-discount-preset="0">0%</button>
+                      <button type="button" class="btn btn-ghost btn-xs discount-preset-btn" data-discount-preset="5">5%</button>
+                      <button type="button" class="btn btn-ghost btn-xs discount-preset-btn" data-discount-preset="10">10%</button>
+                    </div>
+                    <div class="input-group">
+                      <input type="number" id="quoteDiscountValue" min="0" step="any" value="0" />
+                      <select id="quoteDiscountType">
+                        <option value="percent">%</option>
+                        <option value="fixed">DA</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="quoteTvaRate">Fiscalité (TVA)</label>
+                    <select id="quoteTvaRate">
+                      <option value="0">HT — Sans TVA (0%)</option>
+                      <option value="19">TTC — TVA 19%</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quoteValidity">Validité (jours)</label>
+                    <input type="number" id="quoteValidity" min="1" value="15" />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="form-group">
+                    <label for="quoteDepositPercent">Acompte souhaité (%)</label>
+                    <input type="number" id="quoteDepositPercent" min="0" max="100" value="50" />
+                  </div>
+                  <div class="form-group">
+                    <label for="quoteNotes">Délai &amp; Conditions</label>
+                    <input type="text" id="quoteNotes" value="Délai de réalisation convenu après validation BAT et acompte." />
+                  </div>
+                </div>
+
+                <div class="amount-words-box" id="quoteAmountWordsBox">
+                  <span class="words-label" id="quoteAmountWordsPrefix">Le devis s'est arrêté à :</span>
+                  <strong id="quoteAmountWordsText">zéro dinars</strong>
+                </div>
+              </div>
+
+              <div class="quote-totals-box">
+                <div class="total-line">
+                  <span>Sous-total HT</span>
+                  <strong id="quoteSubtotal">0 DA</strong>
+                </div>
+                <div class="total-line discount-row hidden" id="quoteDiscountRow">
+                  <span>Remise commerciale</span>
+                  <strong id="quoteDiscountAmount">- 0 DA</strong>
+                </div>
+                <div class="total-line hidden" id="quoteNetHtRow">
+                  <span>Net HT</span>
+                  <strong id="quoteNetHt">0 DA</strong>
+                </div>
+                <div class="total-line hidden" id="quoteTvaRow">
+                  <span>TVA (19%)</span>
+                  <strong id="quoteTvaAmount">0 DA</strong>
+                </div>
+                <div class="total-line grand-total">
+                  <span id="quoteNetLabel">Net à payer</span>
+                  <strong id="quoteGrandTotal">0 DA</strong>
+                </div>
+                <div class="total-line deposit-suggestion">
+                  <span>Acompte conseillé (<span id="quoteDepositPctLabel">50</span>%)</span>
+                  <span id="quoteDepositSuggested">0 DA</span>
+                </div>
+
+                <div class="convert-order-box">
+                  <div class="form-group">
+                    <label for="convertOrderDeposit">Acompte versé à la commande (DA)</label>
+                    <input type="number" id="convertOrderDeposit" min="0" step="100" placeholder="0" />
+                  </div>
+                  <button type="button" class="btn btn-success btn-block" id="btnConvertToOrder">
+                    Valider &amp; Créer la commande →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ONGLET 2 : TABLEAU DE SUIVI DES COMMANDES
+           ========================================================= -->
+      <section class="tab-panel" id="tab-commandes">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Commandes en cours</span>
+            <strong class="kpi-value" id="kpiActiveOrders">0</strong>
+            <span class="kpi-sub" id="kpiReadyOrders">0 prêtes à livrer</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Chiffre d'affaires total</span>
+            <strong class="kpi-value" id="kpiTotalRevenue">0 DA</strong>
+            <span class="kpi-sub" id="kpiTotalOrdersCount">0 commandes au total</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total encaissé (Acomptes)</span>
+            <strong class="kpi-value text-success" id="kpiTotalPaid">0 DA</strong>
+            <span class="kpi-sub">Paiements reçus</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Reste à encaisser</span>
+            <strong class="kpi-value text-warning" id="kpiTotalRemaining">0 DA</strong>
+            <span class="kpi-sub">Soldes clients en attente</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="orders-toolbar">
+            <div class="status-filter-pills" id="orderStatusFilters">
+              <button type="button" class="filter-pill active" data-status="all">Toutes <span class="count">0</span></button>
+              <button type="button" class="filter-pill" data-status="En attente">En attente <span class="count">0</span></button>
+              <button type="button" class="filter-pill" data-status="En création">En création <span class="count">0</span></button>
+              <button type="button" class="filter-pill" data-status="En impression">En impression <span class="count">0</span></button>
+              <button type="button" class="filter-pill" data-status="Prêt">Prêt <span class="count">0</span></button>
+              <button type="button" class="filter-pill" data-status="Livré">Livré <span class="count">0</span></button>
+            </div>
+            <div class="toolbar-right">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="search" id="orderSearchInput" placeholder="Rechercher client, n° ou article..." />
+              </div>
+              <button type="button" class="btn btn-primary" id="btnNewOrderModal">+ Nouvelle commande</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="ordersTable">
+              <thead>
+                <tr>
+                  <th>N° / Date</th>
+                  <th>Client</th>
+                  <th>Travaux / Détails</th>
+                  <th>Statut</th>
+                  <th class="num">Total (DZD)</th>
+                  <th class="num">Acompte</th>
+                  <th class="num">Reste à payer</th>
+                  <th class="action-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="ordersEmptyState">
+              <p>Aucune commande ne correspond à votre filtre.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ONGLET 3 : GESTION DES CLIENTS
+           ========================================================= -->
+      <section class="tab-panel" id="tab-clients">
+        <div class="card">
+          <div class="orders-toolbar">
+            <div>
+              <h2>Répertoire Clients</h2>
+              <p class="muted-text">Suivi automatique du chiffre d'affaires et des soldes dus par client</p>
+            </div>
+            <div class="toolbar-right">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="search" id="clientSearchInput" placeholder="Rechercher nom, téléphone, ville..." />
+              </div>
+              <button type="button" class="btn btn-primary" id="btnNewClientModal">+ Nouveau client</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Client / Entreprise</th>
+                  <th>Téléphone &amp; Email</th>
+                  <th>Adresse</th>
+                  <th class="num">Commandes</th>
+                  <th class="num">Total achats</th>
+                  <th class="num">Reste dû</th>
+                  <th class="action-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTableBody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="clientsEmptyState">
+              <p>Aucun client enregistré pour le moment.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ONGLET 4 : TARIFS PERSONNALISABLES & PARAMÈTRES AGENCE
+           ========================================================= -->
+      <section class="tab-panel" id="tab-tarifs">
+        <div class="tarifs-grid">
+          <!-- Tarifs produits -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Catalogue &amp; Tarifs de Référence (DZD)</h2>
+                <p class="muted-text">Grand format, Enseignes Alucobond/LED, Découpe CNC/Laser, Print &amp; Flocage</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btnNewTarifModal">+ Ajouter un tarif</button>
+            </div>
+
+            <div class="tarifs-filter-row">
+              <button type="button" class="filter-pill active" data-tarif-cat="all">Tous</button>
+              <button type="button" class="filter-pill" data-tarif-cat="m2">Au m² (Bâche, Vinyle, CNC, Alucobond)</button>
+              <button type="button" class="filter-pill" data-tarif-cat="quantite">Série &amp; Print (PMMA, Dilophane, Cartes)</button>
+              <button type="button" class="filter-pill" data-tarif-cat="finition">Enseignes, Finitions &amp; Services</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Prestation / Support</th>
+                    <th>Catégorie</th>
+                    <th>Mode</th>
+                    <th class="num">Tarif</th>
+                    <th>Détails / Paliers</th>
+                    <th class="action-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tarifsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Informations de l'Agence & Logo -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Identité Seddik Design &amp; Logo PDF</h2>
+                <p class="muted-text">Utilisé sur l'en-tête et le pied de page de vos devis et factures proforma</p>
+              </div>
+            </div>
+
+            <!-- Gestion du Logo depuis le téléphone -->
+            <div class="logo-settings-box">
+              <div class="logo-preview-frame" id="settingsLogoPreview"></div>
+              <div class="logo-settings-controls">
+                <strong>Logo de l'agence</strong>
+                <p class="muted-text">Charge <code>./logo.png</code> par défaut (ou le monogramme Seddik Design), ou importez votre image depuis le téléphone.</p>
+                <div class="logo-btn-row">
+                  <label class="btn btn-primary btn-sm">
+                    Importer / Changer le logo
+                    <input type="file" id="inputLogoUpload" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnResetLogo">Réinitialiser</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="workshopSettingsForm" class="stack-form">
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="wsName">Nom de l'agence</label>
+                  <input type="text" id="wsName" required />
+                </div>
+                <div class="form-group">
+                  <label for="wsTagline">Sous-titre officiel</label>
+                  <input type="text" id="wsTagline" />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="wsManager">Gérant</label>
+                  <input type="text" id="wsManager" />
+                </div>
+                <div class="form-group">
+                  <label for="wsSocials">Réseaux sociaux (FB / IG / TikTok)</label>
+                  <input type="text" id="wsSocials" />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="wsPhone">Téléphone / WhatsApp</label>
+                  <input type="text" id="wsPhone" />
+                </div>
+                <div class="form-group">
+                  <label for="wsEmail">Email</label>
+                  <input type="email" id="wsEmail" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="wsAddress">Adresse complète</label>
+                <input type="text" id="wsAddress" />
+              </div>
+              <div class="form-row three-col">
+                <div class="form-group">
+                  <label for="wsRC">Registre de Commerce (RC)</label>
+                  <input type="text" id="wsRC" />
+                </div>
+                <div class="form-group">
+                  <label for="wsNIF">NIF</label>
+                  <input type="text" id="wsNIF" />
+                </div>
+                <div class="form-group">
+                  <label for="wsART">Article d'Imposition (ART)</label>
+                  <input type="text" id="wsART" />
+                </div>
+              </div>
+              <div class="form-actions-between">
+                <button type="button" class="btn btn-danger-ghost btn-sm" id="btnResetDemoData">Réinitialiser données officielles</button>
+                <button type="submit" class="btn btn-primary">Enregistrer l'agence</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODALES (Commande, Client, Tarif)
+       ========================================================= -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <!-- Modal Commande -->
+    <div class="modal hidden" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+      <div class="modal-header">
+        <h3 id="orderModalTitle">Nouvelle commande</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="orderForm" class="stack-form">
+        <input type="hidden" id="orderEditId" />
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="orderClientSelect">Client existant</label>
+            <select id="orderClientSelect">
+              <option value="">— Saisie manuelle —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="orderClientName">Nom du client *</label>
+            <input type="text" id="orderClientName" required />
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="orderClientPhone">Téléphone</label>
+            <input type="tel" id="orderClientPhone" />
+          </div>
+          <div class="form-group">
+            <label for="orderStatus">Statut de la commande</label>
+            <select id="orderStatus">
+              <option value="En attente">En attente</option>
+              <option value="En création">En création</option>
+              <option value="En impression">En impression</option>
+              <option value="Prêt">Prêt</option>
+              <option value="Livré">Livré</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="orderDescription">Travaux / Description *</label>
+          <textarea id="orderDescription" rows="3" required placeholder="Ex: OneWay UV 4x2m pose incluse + Caisson Alucobond"></textarea>
+        </div>
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="orderTotal">Montant Total (DZD) *</label>
+            <input type="number" id="orderTotal" min="0" step="10" required />
+          </div>
+          <div class="form-group">
+            <label for="orderDeposit">Acompte versé (DZD)</label>
+            <input type="number" id="orderDeposit" min="0" step="10" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="orderDueDate">Livraison prévue</label>
+            <input type="date" id="orderDueDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="orderNotes">Notes internes atelier</label>
+          <input type="text" id="orderNotes" placeholder="Ex: Fichier validé, pose à Belgaid..." />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer la commande</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal Client -->
+    <div class="modal hidden" id="clientModal" role="dialog" aria-modal="true" aria-labelledby="clientModalTitle">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Nouveau client</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="clientForm" class="stack-form">
+        <input type="hidden" id="clientEditId" />
+        <div class="form-group">
+          <label for="clientName">Nom complet / Raison sociale *</label>
+          <input type="text" id="clientName" required placeholder="Ex: Pharmacie El Yasmine" />
+        </div>
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="clientPhone">Téléphone</label>
+            <input type="tel" id="clientPhone" placeholder="07 93 00 00 00" />
+          </div>
+          <div class="form-group">
+            <label for="clientEmail">Email</label>
+            <input type="email" id="clientEmail" placeholder="client@exemple.dz" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="clientAddress">Adresse / Commune</label>
+          <input type="text" id="clientAddress" placeholder="Ex: Bir El Djir, Oran" />
+        </div>
+        <div class="form-group">
+          <label for="clientNotes">Notes / NIF / Préférences</label>
+          <textarea id="clientNotes" rows="2" placeholder="Ex: Facture proforma avec TVA 19%..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer le client</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal Tarif -->
+    <div class="modal hidden" id="tarifModal" role="dialog" aria-modal="true" aria-labelledby="tarifModalTitle">
+      <div class="modal-header">
+        <h3 id="tarifModalTitle">Ajouter / Modifier un tarif</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="tarifForm" class="stack-form">
+        <input type="hidden" id="tarifEditId" />
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="tarifName">Nom de la prestation / support *</label>
+            <input type="text" id="tarifName" required placeholder="Ex: OneWay UV (pose incluse)" />
+          </div>
+          <div class="form-group">
+            <label for="tarifMode">Mode de tarification *</label>
+            <select id="tarifMode">
+              <option value="m2">Au m² (Bâche, Vinyle, CNC, Alucobond)</option>
+              <option value="quantite">Série / Quantité (PMMA, Dilophane, Print)</option>
+              <option value="finition">Finition / Option</option>
+              <option value="service">Enseigne / Forfait sur mesure</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label for="tarifCategory">Catégorie affichée</label>
+            <input type="text" id="tarifCategory" placeholder="Ex: Grand Format, Enseignes, CNC/Laser, Print..." required />
+          </div>
+          <div class="form-group">
+            <label for="tarifPrice" id="tarifPriceLabel">Prix de base (DZD) *</label>
+            <input type="number" id="tarifPrice" min="0" step="0.5" required />
+          </div>
+        </div>
+        <div class="form-group" id="tarifMinM2Group">
+          <label for="tarifMinM2">Surface minimale facturée (m², 0 si aucune)</label>
+          <input type="number" id="tarifMinM2" min="0" step="0.1" value="0" />
+        </div>
+        <div class="form-group hidden" id="tarifTiersGroup">
+          <label for="tarifTiers">Paliers dégressifs (Format : quantité:prix_total_lot, séparés par virgule)</label>
+          <input type="text" id="tarifTiers" placeholder="Ex: 50:14000, 100:25000, 200:46000" />
+          <small class="muted-text">Laissez vide pour utiliser uniquement le prix unitaire × quantité.</small>
+        </div>
+        <div class="form-group hidden" id="tarifFinishApplyGroup">
+          <label for="tarifFinishScope">Applicable sur</label>
+          <select id="tarifFinishScope">
+            <option value="m2">Supports au m² (prix ajouté par m²)</option>
+            <option value="m2_fixed">Supports au m² (forfait fixe par pièce)</option>
+            <option value="quantite_fixed">Séries à la quantité (forfait fixe sur le lot)</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer le tarif</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ZONE D'IMPRESSION / EXPORT PDF A4
+       ========================================================= -->
+  <section id="printDocument" class="print-document" aria-hidden="true"></section>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
