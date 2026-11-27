@@ -1,10 +1,12 @@
-const CACHE_NAME = "seddik-design-v1";
+const CACHE_NAME = "seddik-design-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./logo.svg",
+  "./icon-192.png",
+  "./icon-512.png",
   "./manifest.json"
 ];
 
