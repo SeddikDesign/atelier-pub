@@ -1,0 +1,23 @@
+{
+  "id": "./index.html",
+  "name": "Seddik Design",
+  "short_name": "SeddikDesign",
+  "description": "Application de gestion d'atelier et devis pour Seddik Design - Agence de publicité",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "fr",
+  "dir": "ltr",
+  "background_color": "#08121B",
+  "theme_color": "#08121B",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

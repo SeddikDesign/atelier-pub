@@ -296,29 +296,18 @@
   }
 
   // =========================================================
-  // LOGO SEDDIK DESIGN (FICHIER ./logo.png, UPLOAD OU MONOGRAMME SVG)
+  // LOGO SEDDIK DESIGN (FICHIER ./logo.svg, UPLOAD OU MONOGRAMME SVG)
   // =========================================================
   function getMonogramSVG(compact = false) {
-    if (compact) {
-      // Version compacte pour la barre latérale (DE [S] IGN)
-      return `
-        <svg viewBox="0 0 120 56" width="38" height="28" xmlns="http://www.w3.org/2000/svg" aria-label="Seddik Design">
-          <text x="6" y="34" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="18" fill="#08121B" letter-spacing="0.5">DE</text>
-          <rect x="38" y="6" width="40" height="40" fill="#0E4A52" stroke="#08121B" stroke-width="2.5"/>
-          <text x="58" y="36" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="27" fill="#FFFFFF">S</text>
-          <text x="84" y="34" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="18" fill="#08121B" letter-spacing="0.5">IGN</text>
-        </svg>
-      `;
-    }
-    // Version complète pour en-tête PDF et aperçu paramètres
+    const w = compact ? 52 : 108;
+    const h = compact ? 20 : 41;
     return `
-      <svg viewBox="0 0 210 74" width="108" height="38" xmlns="http://www.w3.org/2000/svg" aria-label="Seddik Design">
-        <text x="14" y="35" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="24" fill="#08121B" letter-spacing="1">DE</text>
-        <rect x="58" y="4" width="44" height="44" fill="#0E4A52" stroke="#08121B" stroke-width="3"/>
-        <text x="80" y="36" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="30" fill="#FFFFFF">S</text>
-        <text x="108" y="35" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="24" fill="#08121B" letter-spacing="1">IGN</text>
-        <text x="105" y="61" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="10.5" fill="#08121B" letter-spacing="1.2">SEDDIK DESIGN</text>
-        <text x="105" y="72" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="600" font-size="7.5" fill="#33617A" letter-spacing="1">AGENCE DE PUBLICITÉ</text>
+      <svg viewBox="0 0 320 120" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" aria-label="Seddik Design">
+        <rect x="8" y="22" width="304" height="76" rx="10" fill="#0E4A52"/>
+        <text x="60" y="72" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="2" fill="#FFFFFF">DE</text>
+        <text x="260" y="72" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="2" fill="#FFFFFF">IGN</text>
+        <rect x="112" y="12" width="96" height="96" rx="14" fill="#08121B" stroke="#33617A" stroke-width="2"/>
+        <text x="160" y="84" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="68" fill="#FFFFFF">S</text>
       </svg>
     `;
   }
@@ -330,7 +319,7 @@
     }
     const fallbackSvg = getMonogramSVG(compact);
     return `
-      <img src="./logo.png" alt="Seddik Design" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+      <img src="./logo.svg" alt="Seddik Design" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
       <span style="display:none;line-height:0;">${fallbackSvg}</span>
     `;
   }
@@ -1949,7 +1938,7 @@
       state.workshop.logoDataUrl = "";
       saveState();
       renderWorkshopSettings();
-      showToast("Logo réinitialisé (./logo.png ou monogramme).");
+      showToast("Logo réinitialisé (./logo.svg).");
     });
 
     document.getElementById("workshopSettingsForm").addEventListener("submit", (e) => {

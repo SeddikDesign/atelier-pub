@@ -105,14 +105,14 @@ code {
 }
 
 .brand-logo-box {
-  width: 44px;
-  height: 44px;
-  background: var(--white);
+  width: 64px;
+  height: 36px;
+  background: transparent;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 0;
   flex-shrink: 0;
   overflow: hidden;
 }

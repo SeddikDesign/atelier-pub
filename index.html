@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08121B" />
+  <meta name="description" content="Application de gestion d'atelier et devis pour Seddik Design - Agence de publicité" />
   <title>Seddik Design — Devis, Factures Proforma &amp; Atelier</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="apple-touch-icon" href="./logo.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -533,7 +538,7 @@
               <div class="logo-preview-frame" id="settingsLogoPreview"></div>
               <div class="logo-settings-controls">
                 <strong>Logo de l'agence</strong>
-                <p class="muted-text">Charge <code>./logo.png</code> par défaut (ou le monogramme Seddik Design), ou importez votre image depuis le téléphone.</p>
+                <p class="muted-text">Charge <code>./logo.svg</code> par défaut, ou importez votre propre image depuis le téléphone.</p>
                 <div class="logo-btn-row">
                   <label class="btn btn-primary btn-sm">
                     Importer / Changer le logo
@@ -777,5 +782,12 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
